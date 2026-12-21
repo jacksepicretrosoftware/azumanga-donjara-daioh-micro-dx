@@ -1,4 +1,4 @@
-// AZUMANGA DONJARA DAIOH DX (Voice Lines + Difficulty Curve | V1 + V2 Safe)
+// AZUMANGA DONJARA DAIOH DX (Japanese Voice Lines + Difficulty Curve | V1 + V2 Safe)
 let state = "MODE_SELECT" // "MODE_SELECT", "PICK_MAIN", "PICK_COMP", "PLAY"
 let menuChoice = 1 // 1 = 1P Story, 2 = 2P Radio VS
 let isStory = false
@@ -45,47 +45,47 @@ function playVoice(id: number) {
     } else if (id == 2) {
         music.playTone(392, 140)
         music.playTone(330, 180)
-        basic.showString("EEH..?")
+        basic.showString("NANDAYANEN")
     } else if (id == 3) {
         music.playTone(440, 120)
-        basic.showString("NYAA..")
+        basic.showString("KAWAII..")
     } else if (id == 4) {
         music.playTone(659, 45)
         music.playTone(880, 45)
         music.playTone(1046, 80)
-        basic.showString("YEAH!")
+        basic.showString("YOSHI!")
     } else if (id == 5) {
         music.playTone(587, 60)
         basic.pause(30)
         music.playTone(587, 80)
-        basic.showString("HEY!")
+        basic.showString("YAMENASAI!")
     } else if (id == 6) {
         music.playTone(784, 60)
         music.playTone(1046, 90)
-        basic.showString("GO!")
+        basic.showString("IKUZO!")
     } else if (id == 7) {
         music.playTone(1046, 50)
         music.playTone(698, 50)
         music.playTone(1175, 90)
-        basic.showString("OI!")
+        basic.showString("URUSAI!")
     } else if (id == 8) {
         music.playTone(131, 120)
         music.playTone(196, 150)
-        basic.showString("EVERYNYAN!")
+        basic.showString("HARO-")
     } else if (id == 9) {
         music.playTone(880, 50)
         music.playTone(988, 70)
-        basic.showString("SAKAKI!")
+        basic.showString("SAKAKI-SAN")
     } else if (id == 10) {
         music.playTone(659, 60)
         music.playTone(784, 60)
         music.playTone(659, 80)
-        basic.showString("NICE!")
+        basic.showString("YOKU DEKITA")
     } else {
         music.playTone(349, 70)
         music.playTone(370, 70)
         music.playTone(349, 90)
-        basic.showString("HAHA!")
+        basic.showString("MAI WAIFU!")
     }
 }
 
@@ -261,7 +261,7 @@ function startStoryStage(stg: number) {
     points = 300
     slyActive = false
     shieldActive = false
-    cpuSpeed = 37 - (stage * 5) // Smooth Difficulty Curve: Stage 1 = 32s down to Boss = 12s!
+    cpuSpeed = 37 - (stage * 5)
     let rival = getStageRival(stage)
     if (stage == 5) basic.showString("BOSS")
     else basic.showString("STG" + stage)
@@ -445,7 +445,7 @@ basic.forever(function () {
             basic.showString("!")
             showTile(incomingTile)
         } else if (cpuTimer >= cpuSpeed) {
-            let cpuDmg = 15 + (stage * 10) // Stage 1 = 25 dmg ramping up to 65 dmg on Boss!
+            let cpuDmg = 15 + (stage * 10)
             takeDamage(cpuDmg)
         }
     }
@@ -477,8 +477,7 @@ input.onButtonPressed(Button.AB, function () {
         sfxAlert()
         hand[cursor] = incomingTile
         canSteal = false
-        basic.showIcon(IconNames.Yes)
-        basic.pause(200)
+        basic.showString("PON!")
         showTile(hand[cursor])
         return
     }
@@ -487,8 +486,12 @@ input.onButtonPressed(Button.AB, function () {
     let a = s.shift(), b = s.shift(), c = s.shift()
     let d = s.shift(), e = s.shift(), f = s.shift()
     if (a == b && b == c && d == e && e == f) {
+        music.playTone(523, 70)
+        music.playTone(659, 70)
+        music.playTone(784, 70)
+        music.playTone(1046, 140)
+        basic.showString("DONJARA!")
         playVoice(activeChar)
-        sfxFanfare()
         let win = getYakuScore(a, d) + (slyActive ? 100 : 0)
         slyActive = false
         for (let t of hand) {
