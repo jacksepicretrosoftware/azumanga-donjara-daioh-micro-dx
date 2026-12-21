@@ -1,4 +1,4 @@
-// AZUMANGA DONJARA DAIOH DX (Japanese Voice Lines + Difficulty Curve | V1 + V2 Safe)
+// AZUMANGA DONJARA DAIOH DX (Formant Voice Synth Edition | V1 + V2 Safe)
 let state = "MODE_SELECT" // "MODE_SELECT", "PICK_MAIN", "PICK_COMP", "PLAY"
 let menuChoice = 1 // 1 = 1P Story, 2 = 2P Radio VS
 let isStory = false
@@ -37,54 +37,84 @@ function sfxAlert() {
     music.playTone(1175, 110)
 }
 
+// Formant Vowel Synthesizer: Blends Pitch + F1 + F2 waves to mimic human speech!
+function speakVowel(pitch: number, f1: number, f2: number, ms: number) {
+    let cycles = Math.idiv(ms, 36)
+    for (let i = 0; i < cycles; i++) {
+        music.playTone(pitch, 12)
+        music.playTone(f1, 12)
+        music.playTone(f2, 12)
+    }
+}
+
+// Spoken "DON-JA-RA!" Formant Call
+function speakDonjara() {
+    speakVowel(220, 570, 840, 110)   // "DON" ("O" formant)
+    speakVowel(260, 730, 1090, 110)  // "JA"  ("A" formant)
+    speakVowel(330, 730, 1250, 180)  // "RA!" (High "A" formant)
+}
+
+// Spoken "PON!" Formant Call
+function speakPon() {
+    speakVowel(310, 570, 840, 130)   // Sharp "PO-N!"
+}
+
 function playVoice(id: number) {
     if (id == 1) {
-        music.playTone(1046, 50)
-        music.playTone(1319, 70)
+        // Chiyo: High cute "HA-I!" ("A" -> "I")
+        speakVowel(330, 730, 1090, 75)
+        speakVowel(390, 270, 2290, 110)
         basic.showString("HAI!")
     } else if (id == 2) {
-        music.playTone(392, 140)
-        music.playTone(330, 180)
+        // Osaka: Sleepy downward "E-E-H?" ("E" formant)
+        speakVowel(210, 530, 1840, 110)
+        speakVowel(175, 530, 1840, 140)
         basic.showString("NANDAYANEN")
     } else if (id == 3) {
-        music.playTone(440, 120)
+        // Sakaki: Soft gentle "A-A.."
+        speakVowel(240, 730, 1090, 140)
         basic.showString("KAWAII..")
     } else if (id == 4) {
-        music.playTone(659, 45)
-        music.playTone(880, 45)
-        music.playTone(1046, 80)
+        // Tomo: Loud energetic "YO-SHI!" ("O" -> "I")
+        speakVowel(280, 570, 840, 75)
+        speakVowel(350, 270, 2290, 110)
         basic.showString("YOSHI!")
     } else if (id == 5) {
-        music.playTone(587, 60)
-        basic.pause(30)
-        music.playTone(587, 80)
+        // Yomi: Crisp strict "E-I!" ("E" -> "I")
+        speakVowel(260, 530, 1840, 75)
+        speakVowel(290, 270, 2290, 95)
         basic.showString("YAMENASAI!")
     } else if (id == 6) {
-        music.playTone(784, 60)
-        music.playTone(1046, 90)
+        // Kagura: Sporty "I-KU-ZO!" ("I" -> "U" -> "O")
+        speakVowel(270, 270, 2290, 65)
+        speakVowel(290, 300, 870, 65)
+        speakVowel(330, 570, 840, 95)
         basic.showString("IKUZO!")
     } else if (id == 7) {
-        music.playTone(1046, 50)
-        music.playTone(698, 50)
-        music.playTone(1175, 90)
+        // Yukari: Loud screech "U-RU-SAI!"
+        speakVowel(320, 300, 870, 75)
+        speakVowel(380, 730, 1090, 110)
         basic.showString("URUSAI!")
     } else if (id == 8) {
-        music.playTone(131, 120)
-        music.playTone(196, 150)
+        // Chiyo-chichi: Deep bass "HA-RO-!" ("A" -> "O")
+        speakVowel(110, 730, 1090, 110)
+        speakVowel(130, 570, 840, 150)
         basic.showString("HARO-")
     } else if (id == 9) {
-        music.playTone(880, 50)
-        music.playTone(988, 70)
+        // Kaorin: Shy fluttering "A-I!"
+        speakVowel(310, 730, 1090, 75)
+        speakVowel(360, 270, 2290, 100)
         basic.showString("SAKAKI-SAN")
     } else if (id == 10) {
-        music.playTone(659, 60)
-        music.playTone(784, 60)
-        music.playTone(659, 80)
+        // Nyamo: Warm friendly "O-U!"
+        speakVowel(250, 570, 840, 80)
+        speakVowel(280, 300, 870, 100)
         basic.showString("YOKU DEKITA")
     } else {
-        music.playTone(349, 70)
-        music.playTone(370, 70)
-        music.playTone(349, 90)
+        // Kimura: Weird wobbly "WA-I-FU!"
+        speakVowel(180, 730, 1090, 80)
+        speakVowel(210, 270, 2290, 80)
+        speakVowel(170, 300, 870, 100)
         basic.showString("MAI WAIFU!")
     }
 }
@@ -474,7 +504,7 @@ function getYakuScore(set1: number, set2: number): number {
 input.onButtonPressed(Button.AB, function () {
     if (state != "PLAY") return
     if (canSteal) {
-        sfxAlert()
+        speakPon()
         hand[cursor] = incomingTile
         canSteal = false
         basic.showString("PON!")
@@ -486,10 +516,7 @@ input.onButtonPressed(Button.AB, function () {
     let a = s.shift(), b = s.shift(), c = s.shift()
     let d = s.shift(), e = s.shift(), f = s.shift()
     if (a == b && b == c && d == e && e == f) {
-        music.playTone(523, 70)
-        music.playTone(659, 70)
-        music.playTone(784, 70)
-        music.playTone(1046, 140)
+        speakDonjara()
         basic.showString("DONJARA!")
         playVoice(activeChar)
         let win = getYakuScore(a, d) + (slyActive ? 100 : 0)
