@@ -1,4 +1,4 @@
-// AZUMANGA DONJARA DAIOH DX (Formant Voice Synth Edition | V1 + V2 Safe)
+// AZUMANGA DONJARA DAIOH DX (Hybrid Chiptune + Formant Voice Synth | V1 + V2 Safe)
 let state = "MODE_SELECT" // "MODE_SELECT", "PICK_MAIN", "PICK_COMP", "PLAY"
 let menuChoice = 1 // 1 = 1P Story, 2 = 2P Radio VS
 let isStory = false
@@ -26,18 +26,18 @@ function sfxBeep(freq: number, ms: number) {
 }
 
 function sfxFanfare() {
-    music.playTone(523, 90)
-    music.playTone(659, 90)
-    music.playTone(784, 90)
-    music.playTone(1046, 200)
+    music.playTone(523, 80)
+    music.playTone(659, 80)
+    music.playTone(784, 80)
+    music.playTone(1046, 180)
 }
 
 function sfxAlert() {
-    music.playTone(880, 70)
-    music.playTone(1175, 110)
+    music.playTone(880, 60)
+    music.playTone(1175, 100)
 }
 
-// Formant Vowel Synthesizer: Blends Pitch + F1 + F2 waves to mimic human speech!
+// Formant Vowel Synthesizer: Blends Pitch + F1 + F2 waves
 function speakVowel(pitch: number, f1: number, f2: number, ms: number) {
     let cycles = Math.idiv(ms, 36)
     for (let i = 0; i < cycles; i++) {
@@ -47,74 +47,102 @@ function speakVowel(pitch: number, f1: number, f2: number, ms: number) {
     }
 }
 
-// Spoken "DON-JA-RA!" Formant Call
+// Hybrid Chiptune + Formant "DON-JA-RA!" Victory Call
 function speakDonjara() {
-    speakVowel(220, 570, 840, 110)   // "DON" ("O" formant)
-    speakVowel(260, 730, 1090, 110)  // "JA"  ("A" formant)
-    speakVowel(330, 730, 1250, 180)  // "RA!" (High "A" formant)
+    speakVowel(220, 570, 840, 100)   // "DON"
+    speakVowel(260, 730, 1090, 100)  // "JA"
+    speakVowel(330, 730, 1250, 150)  // "RA!"
+    sfxFanfare()                     // Chiptune victory fanfare right after!
 }
 
-// Spoken "PON!" Formant Call
+// Hybrid Chiptune + Formant "PON!" Call
 function speakPon() {
-    speakVowel(310, 570, 840, 130)   // Sharp "PO-N!"
+    speakVowel(310, 570, 840, 110)
+    sfxAlert()
 }
 
+// Hybrid Voice + Chiptune Catchphrase for All 11 Characters
 function playVoice(id: number) {
     if (id == 1) {
-        // Chiyo: High cute "HA-I!" ("A" -> "I")
-        speakVowel(330, 730, 1090, 75)
-        speakVowel(390, 270, 2290, 110)
+        // Chiyo: Formant "HA-I!" + bubbly chiptune chirp
+        speakVowel(330, 730, 1090, 70)
+        speakVowel(390, 270, 2290, 100)
+        music.playTone(1046, 50)
+        music.playTone(1319, 70)
         basic.showString("HAI!")
     } else if (id == 2) {
-        // Osaka: Sleepy downward "E-E-H?" ("E" formant)
-        speakVowel(210, 530, 1840, 110)
-        speakVowel(175, 530, 1840, 140)
+        // Osaka: Formant "E-E-H?" + slow Kansai chiptune slide
+        speakVowel(210, 530, 1840, 100)
+        speakVowel(175, 530, 1840, 120)
+        music.playTone(392, 110)
+        music.playTone(330, 140)
         basic.showString("NANDAYANEN")
     } else if (id == 3) {
-        // Sakaki: Soft gentle "A-A.."
-        speakVowel(240, 730, 1090, 140)
+        // Sakaki: Soft formant "A-A.." + gentle chime
+        speakVowel(240, 730, 1090, 120)
+        music.playTone(440, 100)
         basic.showString("KAWAII..")
     } else if (id == 4) {
-        // Tomo: Loud energetic "YO-SHI!" ("O" -> "I")
-        speakVowel(280, 570, 840, 75)
-        speakVowel(350, 270, 2290, 110)
+        // Tomo: Energetic "YO-SHI!" + fast arcade arpeggio
+        speakVowel(280, 570, 840, 70)
+        speakVowel(350, 270, 2290, 100)
+        music.playTone(659, 45)
+        music.playTone(880, 45)
+        music.playTone(1046, 75)
         basic.showString("YOSHI!")
     } else if (id == 5) {
-        // Yomi: Crisp strict "E-I!" ("E" -> "I")
-        speakVowel(260, 530, 1840, 75)
-        speakVowel(290, 270, 2290, 95)
+        // Yomi: Crisp "E-I!" + strict double-beep
+        speakVowel(260, 530, 1840, 70)
+        speakVowel(290, 270, 2290, 90)
+        music.playTone(587, 55)
+        music.playTone(587, 75)
         basic.showString("YAMENASAI!")
     } else if (id == 6) {
-        // Kagura: Sporty "I-KU-ZO!" ("I" -> "U" -> "O")
-        speakVowel(270, 270, 2290, 65)
-        speakVowel(290, 300, 870, 65)
-        speakVowel(330, 570, 840, 95)
+        // Kagura: Sporty "I-KU-ZO!" + power chord
+        speakVowel(270, 270, 2290, 60)
+        speakVowel(290, 300, 870, 60)
+        speakVowel(330, 570, 840, 90)
+        music.playTone(784, 55)
+        music.playTone(1046, 85)
         basic.showString("IKUZO!")
     } else if (id == 7) {
-        // Yukari: Loud screech "U-RU-SAI!"
-        speakVowel(320, 300, 870, 75)
-        speakVowel(380, 730, 1090, 110)
+        // Yukari: Chaotic "U-RU-SAI!" + screech riff
+        speakVowel(320, 300, 870, 70)
+        speakVowel(380, 730, 1090, 100)
+        music.playTone(1046, 45)
+        music.playTone(698, 45)
+        music.playTone(1175, 80)
         basic.showString("URUSAI!")
     } else if (id == 8) {
-        // Chiyo-chichi: Deep bass "HA-RO-!" ("A" -> "O")
-        speakVowel(110, 730, 1090, 110)
-        speakVowel(130, 570, 840, 150)
+        // Chiyo-chichi: Deep bass "HA-RO-!" + low chiptune bounce
+        speakVowel(110, 730, 1090, 100)
+        speakVowel(130, 570, 840, 130)
+        music.playTone(131, 90)
+        music.playTone(196, 120)
         basic.showString("HARO-")
     } else if (id == 9) {
-        // Kaorin: Shy fluttering "A-I!"
-        speakVowel(310, 730, 1090, 75)
-        speakVowel(360, 270, 2290, 100)
+        // Kaorin: Shy "A-I!" + fluttering high chiptune
+        speakVowel(310, 730, 1090, 70)
+        speakVowel(360, 270, 2290, 95)
+        music.playTone(880, 45)
+        music.playTone(988, 65)
         basic.showString("SAKAKI-SAN")
     } else if (id == 10) {
-        // Nyamo: Warm friendly "O-U!"
-        speakVowel(250, 570, 840, 80)
-        speakVowel(280, 300, 870, 100)
+        // Nyamo: Warm "O-U!" + friendly teacher melody
+        speakVowel(250, 570, 840, 75)
+        speakVowel(280, 300, 870, 95)
+        music.playTone(659, 55)
+        music.playTone(784, 55)
+        music.playTone(659, 75)
         basic.showString("YOKU DEKITA")
     } else {
-        // Kimura: Weird wobbly "WA-I-FU!"
-        speakVowel(180, 730, 1090, 80)
-        speakVowel(210, 270, 2290, 80)
-        speakVowel(170, 300, 870, 100)
+        // Kimura: Wobbly "WA-I-FU!" + creepy tritone
+        speakVowel(180, 730, 1090, 75)
+        speakVowel(210, 270, 2290, 75)
+        speakVowel(170, 300, 870, 95)
+        music.playTone(349, 60)
+        music.playTone(370, 60)
+        music.playTone(349, 80)
         basic.showString("MAI WAIFU!")
     }
 }
