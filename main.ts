@@ -1,10 +1,10 @@
-// AZUMANGA DONJARA DAIOH DX (BBC micro:bit V1 + V2 Full Edition)
+// AZUMANGA DONJARA DAIOH DX (Voice Lines + Difficulty Curve | V1 + V2 Safe)
 let state = "MODE_SELECT" // "MODE_SELECT", "PICK_MAIN", "PICK_COMP", "PLAY"
 let menuChoice = 1 // 1 = 1P Story, 2 = 2P Radio VS
 let isStory = false
 let stage = 1
 let cpuTimer = 0
-let cpuSpeed = 14
+let cpuSpeed = 32
 
 let mainChar = 1 // 1=Chiyo, 2=Osaka, 3=Sakaki, 4=Tomo
 let compChar = 8 // 1-11 (Starts with Chiyo-chichi in Story Mode)
@@ -37,15 +37,61 @@ function sfxAlert() {
     music.playTone(1175, 110)
 }
 
-function sfxSwap() {
-    music.playTone(440, 60)
-    music.playTone(659, 90)
+function playVoice(id: number) {
+    if (id == 1) {
+        music.playTone(1046, 50)
+        music.playTone(1319, 70)
+        basic.showString("HAI!")
+    } else if (id == 2) {
+        music.playTone(392, 140)
+        music.playTone(330, 180)
+        basic.showString("EEH..?")
+    } else if (id == 3) {
+        music.playTone(440, 120)
+        basic.showString("NYAA..")
+    } else if (id == 4) {
+        music.playTone(659, 45)
+        music.playTone(880, 45)
+        music.playTone(1046, 80)
+        basic.showString("YEAH!")
+    } else if (id == 5) {
+        music.playTone(587, 60)
+        basic.pause(30)
+        music.playTone(587, 80)
+        basic.showString("HEY!")
+    } else if (id == 6) {
+        music.playTone(784, 60)
+        music.playTone(1046, 90)
+        basic.showString("GO!")
+    } else if (id == 7) {
+        music.playTone(1046, 50)
+        music.playTone(698, 50)
+        music.playTone(1175, 90)
+        basic.showString("OI!")
+    } else if (id == 8) {
+        music.playTone(131, 120)
+        music.playTone(196, 150)
+        basic.showString("EVERYNYAN!")
+    } else if (id == 9) {
+        music.playTone(880, 50)
+        music.playTone(988, 70)
+        basic.showString("SAKAKI!")
+    } else if (id == 10) {
+        music.playTone(659, 60)
+        music.playTone(784, 60)
+        music.playTone(659, 80)
+        basic.showString("NICE!")
+    } else {
+        music.playTone(349, 70)
+        music.playTone(370, 70)
+        music.playTone(349, 90)
+        basic.showString("HAHA!")
+    }
 }
 
 function showMainMenu() {
     basic.clearScreen()
     if (menuChoice == 1) {
-        // 1P Icon (Single Chibi Character)
         basic.showLeds(`
             . . # . .
             . # # # .
@@ -54,7 +100,6 @@ function showMainMenu() {
             . . . . .
             `)
     } else {
-        // 2P Icon (Two Chibi Characters Side-by-Side)
         basic.showLeds(`
             . # . # .
             # # # # #
@@ -183,11 +228,11 @@ function getCharName(id: number): string {
 }
 
 function getStageRival(stg: number): number {
-    if (stg == 1) return 4 // Tomo
-    if (stg == 2) return 5 // Yomi
-    if (stg == 3) return 6 // Kagura
-    if (stg == 4) return 10 // Nyamo
-    return 7 // Stage 5 Boss: Yukari-sensei
+    if (stg == 1) return 4
+    if (stg == 2) return 5
+    if (stg == 3) return 6
+    if (stg == 4) return 10
+    return 7
 }
 
 function chibiBounce() {
@@ -216,11 +261,12 @@ function startStoryStage(stg: number) {
     points = 300
     slyActive = false
     shieldActive = false
-    cpuSpeed = 16 - (stage * 2)
+    cpuSpeed = 37 - (stage * 5) // Smooth Difficulty Curve: Stage 1 = 32s down to Boss = 12s!
     let rival = getStageRival(stage)
     if (stage == 5) basic.showString("BOSS")
     else basic.showString("STG" + stage)
     basic.showString("VS " + getCharName(rival))
+    playVoice(rival)
     state = "PLAY"
     dealHand()
 }
@@ -278,10 +324,10 @@ input.onButtonPressed(Button.B, function () {
             showTile(selectCursor)
         }
     } else if (state == "PICK_MAIN") {
-        sfxBeep(784, 90)
         mainChar = selectCursor
         activeChar = mainChar
         basic.showString(getCharName(mainChar))
+        playVoice(mainChar)
         if (isStory) {
             startStoryStage(1)
         } else {
@@ -291,9 +337,9 @@ input.onButtonPressed(Button.B, function () {
             showTile(selectCursor)
         }
     } else if (state == "PICK_COMP") {
-        sfxFanfare()
         compChar = selectCursor
         basic.showString(getCharName(compChar))
+        playVoice(compChar)
         state = "PLAY"
         basic.showString("300")
         dealHand()
@@ -310,10 +356,9 @@ input.onButtonPressed(Button.B, function () {
 
 input.onGesture(Gesture.Shake, function () {
     if (state == "PLAY") {
-        sfxSwap()
         activeChar = (activeChar == mainChar) ? compChar : mainChar
         chibiBounce()
-        basic.showString(getCharName(activeChar))
+        playVoice(activeChar)
         if (points >= 30) {
             if ((activeChar == 4 || activeChar == 7) && !slyActive) {
                 points -= 30
@@ -343,9 +388,7 @@ input.onGesture(Gesture.Shake, function () {
             } else if (activeChar == 11) {
                 points -= 30
                 hand[cursor] = randint(1, 4)
-                sfxBeep(250, 80)
-                sfxBeep(350, 80)
-                basic.showString("HA-HA!")
+                basic.showString("WAIFU!")
             } else if (!slyActive) {
                 points -= 30
                 slyActive = true
@@ -402,7 +445,7 @@ basic.forever(function () {
             basic.showString("!")
             showTile(incomingTile)
         } else if (cpuTimer >= cpuSpeed) {
-            let cpuDmg = 40 + (stage * 15)
+            let cpuDmg = 15 + (stage * 10) // Stage 1 = 25 dmg ramping up to 65 dmg on Boss!
             takeDamage(cpuDmg)
         }
     }
@@ -444,6 +487,7 @@ input.onButtonPressed(Button.AB, function () {
     let a = s.shift(), b = s.shift(), c = s.shift()
     let d = s.shift(), e = s.shift(), f = s.shift()
     if (a == b && b == c && d == e && e == f) {
+        playVoice(activeChar)
         sfxFanfare()
         let win = getYakuScore(a, d) + (slyActive ? 100 : 0)
         slyActive = false
@@ -458,6 +502,7 @@ input.onButtonPressed(Button.AB, function () {
             compChar = defeated
             activeChar = compChar
             basic.showString("GOT " + getCharName(defeated) + "!")
+            playVoice(defeated)
             if (stage < 5) {
                 startStoryStage(stage + 1)
             } else {
