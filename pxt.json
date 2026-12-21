@@ -1,5 +1,6 @@
 {
     "name": "Azumanga Donjara Daioh Micro DX",
+    "version": "1.0.0",
     "description": "",
     "dependencies": {
         "core": "*",
